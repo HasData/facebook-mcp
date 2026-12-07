@@ -3,7 +3,7 @@
   "name": "com.hasdata/facebook",
   "title": "HasData Facebook",
   "description": "Public Facebook pages, profiles and Reels as JSON, with followers, contacts, posts and Reel views.",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "websiteUrl": "https://docs.hasdata.com/apis/facebook/profile",
   "repository": {
     "url": "https://github.com/HasData/facebook-mcp",
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@hasdata/facebook-mcp",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "transport": {
         "type": "stdio"
       },
@@ -43,7 +43,7 @@
     {
       "registryType": "pypi",
       "identifier": "hasdata-facebook-mcp",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
