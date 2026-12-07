@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.hasdata/facebook",
   "title": "HasData Facebook",
-  "description": "Public Facebook pages and profiles with likes, followers, contact details and posts, as JSON.",
+  "description": "Public Facebook pages, profiles and Reels as JSON, with followers, contacts, posts and Reel views.",
   "version": "1.0.3",
   "websiteUrl": "https://docs.hasdata.com/apis/facebook/profile",
   "repository": {

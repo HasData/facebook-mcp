@@ -1,11 +1,11 @@
 [project]
 name = "hasdata-facebook-mcp"
 version = "1.0.0"
-description = "MCP server for Facebook through HasData's hosted API. 1,000 free credits every month."
+description = "MCP server for Facebook pages, profiles and Reels through HasData's hosted API. 1,000 free credits every month."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-keywords = ["mcp","facebook","social-media","marketing","lead-enrichment","model-context-protocol","hasdata"]
+keywords = ["mcp","facebook","facebook-reels","social-media","marketing","lead-enrichment","model-context-protocol","hasdata"]
 # mcp is pinned below 2 because mcp-proxy 0.12.0 imports request_ctx, removed in the mcp 2.x SDK.
 dependencies = ["mcp-proxy>=0.12.0", "mcp>=1.28.1,<2"]
 

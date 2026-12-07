@@ -2,7 +2,7 @@
   "name": "@hasdata/facebook-mcp",
   "mcpName": "com.hasdata/facebook",
   "version": "1.0.0",
-  "description": "MCP server for Facebook through HasData's hosted API: a public page or profile by handle with likes, followers, contact details and the post feed with reactions, paged three posts at a time. No Meta developer app. 1,000 free credits every month.",
+  "description": "MCP server for Facebook through HasData's hosted API: a public page or profile by handle with likes, followers, contact details and the post feed with reactions, paged three posts at a time, plus a page's Reels with view counts and a single Reel with exact views and reactions. No Meta developer app. 1,000 free credits every month.",
   "type": "module",
   "bin": {
     "hasdata-facebook-mcp": "index.mjs"
@@ -31,6 +31,7 @@
     "mcp",
     "facebook",
     "facebook-mcp",
+    "facebook-reels",
     "social-media",
     "marketing",
     "lead-enrichment",

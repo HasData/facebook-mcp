@@ -1,14 +1,14 @@
 // Tool contract test.
 //
-// The README promises one tool with a specific name and parameter set. The upstream list can
+// The README promises three tools with specific names and parameter sets. The upstream list can
 // change without a single commit here, and the README would start lying silently. These checks
 // catch that before a user does.
 //
 // One live call serves two checks. Listing tools accepts any non-empty key, so a contract check
 // that only lists tools stays green with a revoked or mistyped key. The same response also
-// carries the numeric like count and the feed token the README leans on, so both are asserted
+// carries the numeric counts and the feed token the README leans on, so both are asserted
 // against one call. That call costs 10 credits, which is the price of a canary that can fail
-// for the right reason.
+// for the right reason. The two Reel tools are checked on their schemas only, which costs nothing.
 //
 // Run: HASDATA_API_KEY=your_key_here npm test
 
@@ -21,8 +21,21 @@ const KEY = process.env.HASDATA_API_KEY;
 const TIMEOUT_MS = 45_000;
 
 const TOOL = 'hasdata_facebook_profile_getFacebookProfile';
-const REQUIRED = ['handle'];
-const PARAMS = ['language', 'nextPageToken'];
+const REELS_TOOL = 'hasdata_facebook_reels_getFacebookReels';
+const REEL_TOOL = 'hasdata_facebook_reel_getFacebookReel';
+
+// Every tool the README documents, with all of its required parameters.
+const EXPECTED = {
+    [TOOL]: ['handle'],
+    [REELS_TOOL]: ['handle'],
+    [REEL_TOOL]: ['url'],
+};
+// The optional parameters the README documents, per tool.
+const PARAMS = {
+    [TOOL]: ['language', 'nextPageToken'],
+    [REELS_TOOL]: ['nextPageToken'],
+    [REEL_TOOL]: [],
+};
 // Language codes the README names.
 const LANGUAGES = ['en', 'de', 'pt', 'zh-hans'];
 
@@ -104,29 +117,35 @@ function liveProfile() {
 
 const live = { skip: KEY ? false : 'HASDATA_API_KEY is not set, skipping the live checks' };
 
-test('apis=facebook exposes the documented tool and nothing else', live, async () => {
+test('apis=facebook exposes the three documented tools and nothing else', live, async () => {
     const tools = await listTools();
-    const names = tools.map((t) => t.name).sort().join(', ');
-    assert.equal(tools.length, 1, `expected 1 tool, got ${tools.length}: ${names}`);
-    assert.equal(tools[0].name, TOOL, `the tool is now called ${tools[0].name}`);
+    const names = tools.map((t) => t.name).sort();
+    assert.deepEqual(names, Object.keys(EXPECTED).sort(), `the tool list is now ${names.join(', ')}`);
 });
 
-test('the tool still requires a handle and carries a description', live, async () => {
-    const [tool] = await listTools();
-    const required = tool.inputSchema?.required ?? [];
-    for (const param of REQUIRED) {
-        assert.ok(required.includes(param), `${TOOL} should require ${param}, declares: ${required.join(', ') || 'nothing'}`);
+test('every tool still declares its required parameters and carries a description', live, async () => {
+    const tools = await listTools();
+    for (const tool of tools) {
+        const want = EXPECTED[tool.name];
+        assert.ok(want, `tool ${tool.name} is not covered by this test`);
+        const required = tool.inputSchema?.required ?? [];
+        for (const param of want) {
+            assert.ok(required.includes(param), `${tool.name} should require ${param}, declares: ${required.join(', ') || 'nothing'}`);
+        }
+        assert.ok((tool.description || '').trim().length > 20, `${tool.name} has an empty or near-empty description`);
     }
-    assert.ok((tool.description || '').trim().length > 20, `${TOOL} has an empty or near-empty description`);
 });
 
 test('the parameters and language codes the README documents are still in the schema', live, async () => {
-    const [tool] = await listTools();
-    const props = tool.inputSchema?.properties ?? {};
-    for (const param of PARAMS) {
-        assert.ok(props[param], `${TOOL} no longer accepts ${param}`);
+    const tools = await listTools();
+    const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
+    for (const [name, params] of Object.entries(PARAMS)) {
+        const props = byName[name]?.inputSchema?.properties ?? {};
+        for (const param of params) {
+            assert.ok(props[param], `${name} no longer accepts ${param}`);
+        }
     }
-    const offered = props.language?.enum ?? [];
+    const offered = byName[TOOL]?.inputSchema?.properties?.language?.enum ?? [];
     for (const code of LANGUAGES) {
         assert.ok(offered.includes(code), `language no longer accepts ${code}, offers: ${offered.join(', ') || 'no enum'}`);
     }

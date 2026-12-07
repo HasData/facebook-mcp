@@ -1,13 +1,13 @@
 ---
-description: How to pull public Facebook pages and their post feed through the HasData MCP server
+description: How to pull public Facebook pages, their post feed and their Reels through the HasData MCP server
 alwaysApply: false
 ---
 
 # Facebook through HasData
 
-One tool, `hasdata_facebook_profile_getFacebookProfile`. It takes `handle`, which is the page name from its URL or the numeric id from a `profile.php?id=` URL, and returns the page with its post feed.
+Three tools. `hasdata_facebook_profile_getFacebookProfile` takes `handle`, which is the page name from its URL or the numeric id from a `profile.php?id=` URL, and returns the page with its post feed. `hasdata_facebook_reels_getFacebookReels` takes the same `handle` and lists the page's Reels, up to ten a call. `hasdata_facebook_reel_getFacebookReel` takes the `url` of one Reel and returns its exact figures.
 
-The payload carries two numeric ids. `profile.id` is the one a handle accepts. `pageId` is a different number and sending it gets you nothing.
+The profile payload carries two numeric ids, `profile.id` and `pageId`, and both resolve as `handle`.
 
 ## Counts come in two shapes
 
@@ -21,13 +21,21 @@ There is no rating field on a page.
 
 ## Failure hides inside a success
 
-A page that never existed, was deleted or is not public still answers 200. The payload then carries `error` instead of `profile`, and the call is billed either way. Test for the profile before reading fields, and report a missing page as missing.
+A page that never existed, was deleted or is not public still answers 200. The payload then carries `error` instead of `profile`, and the call is billed either way. Test for the profile before reading fields, and report a missing page as missing. The Reel tools also answer 200 with `error` in place of `reels` or `reel` when the handle or the Reel is not there.
 
 ## Paging drops most of the payload
 
 The first response carries the profile, the photos and one post. A call made with `nextPageToken` returns `posts` and `pagination` only, so the profile is not there to re-read on page two. Keep what you need from the first response before paging.
 
 Contact details are two different fields. `website` is the display text and `websiteUrl` is the address that resolves, alongside `phone` and an `owner` object.
+
+## Reels are rounded in the list and exact on the Reel
+
+The Reels list returns `views` as the text Facebook shows signed out, such as `4M`, and `extractedViews` as that text parsed to a number. Rank with `extractedViews` and say the figures are rounded. For the exact count call the Reel tool with the Reel's `url`, which returns `viewsCount`, `reactionsCount` with the per-type `reactions`, `commentsCount` and the `author`. Each listed Reel also carries a `hasdataLink` to that call. `hashtags` is present only when the text has tags.
+
+Older Reels come by passing `pagination.nextPageToken` back with the same handle. A response without `pagination` is the last page. Each call spends credits, so fetch exact figures only for the Reels the answer needs.
+
+A post in the profile feed that is a Reel carries a `/reel/` URL, and that URL goes straight into the Reel tool. A URL that is not a Reel or a video is rejected with a 422 naming `url`.
 
 ## Prompts and resources
 

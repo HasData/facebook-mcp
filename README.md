@@ -2,7 +2,7 @@
 
 <!-- mcp-name: com.hasdata/facebook -->
 
-A hosted [Facebook MCP server](https://hasdata.com/mcp/facebook?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp&utm_content=readme-intro) that gives Claude, Cursor, Windsurf and any other MCP client one read-only Facebook tool. Look up a public page or profile by its handle and get the page record with its exact like count, contact details and owner, plus the post feed with reactions, comments and shares, all as structured JSON, with no Meta developer app and nothing to host.
+A hosted [Facebook MCP server](https://hasdata.com/mcp/facebook?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp&utm_content=readme-intro) that gives Claude, Cursor, Windsurf and any other MCP client three read-only Facebook tools. Look up a public page or profile by its handle and get the page record with its exact like count, contact details and owner, plus the post feed with reactions, comments and shares. List the Reels of a page with their view counts, and read a single Reel with its exact views, reactions by type and comment count. Everything comes back as structured JSON, with no Meta developer app and nothing to host.
 
 It reads public Facebook pages that a signed-out visitor can see. Groups and private personal accounts are out of scope.
 
@@ -15,7 +15,7 @@ https://mcp.hasdata.com/mcp?apis=facebook
 [![Glama score](https://glama.ai/mcp/servers/HasData/facebook-mcp/badges/score.svg)](https://glama.ai/mcp/servers/HasData/facebook-mcp)
 [![tool contract](https://github.com/HasData/facebook-mcp/actions/workflows/contract.yml/badge.svg)](https://github.com/HasData/facebook-mcp/actions/workflows/contract.yml)
 [![MCP](https://img.shields.io/badge/MCP-remote%20%7C%20streamable%20HTTP-6366f1?style=flat-square)](https://mcp.hasdata.com/mcp?apis=facebook)
-[![Tools](https://img.shields.io/badge/tools-1-10b981?style=flat-square)](#tools)
+[![Tools](https://img.shields.io/badge/tools-3-10b981?style=flat-square)](#tools)
 - [Prompts and resources](#prompts-and-resources)
 [![npm](https://img.shields.io/npm/v/@hasdata/facebook-mcp?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/@hasdata/facebook-mcp)
 [![PyPI](https://img.shields.io/pypi/v/hasdata-facebook-mcp?style=flat-square&logo=pypi&logoColor=white&label=PyPI&color=3775a9)](https://pypi.org/project/hasdata-facebook-mcp/)
@@ -160,16 +160,24 @@ For Python instead of Node, swap the launcher for the PyPI package, which `uvx` 
 - Compare the reaction mix on this brand's posts with its competitor's.
 - Is this Facebook page verified, and what category does it list?
 - Walk this page's feed back to the start of the month and list the posts with video.
+- List the latest Reels on the Red Bull page and rank them by views.
+- Take the three most-viewed Reels from that list and give me their exact view counts and reaction mix.
 
 One call returns the page record and the newest post. Walking the feed takes one more call per three posts, using the token the previous response returns.
+
+A Reels call returns up to ten Reels with rounded views, so ranking a page's ten latest Reels is one call and 10 credits. The exact figures for one Reel are one more call each, so the top three add three calls and 30 credits.
 
 ## Tools
 
 | Tool | What it returns |
 | --- | --- |
 | `hasdata_facebook_profile_getFacebookProfile` | Fetches a public Facebook page or profile by handle (username, @username or numeric profile id) and returns page id, name, username, category, bio, exact likes and…. 10 credits a call |
+| `hasdata_facebook_reel_getFacebookReel` | Returns one public Facebook Reel by URL, to measure a Reel's reach or refresh the stats of Reels listed by the Facebook Reels API. 10 credits a call |
+| `hasdata_facebook_reels_getFacebookReels` | Lists the Reels of a public Facebook page or profile, newest first, to rank them by views or track a creator's reach. 10 credits a call |
 
-One tool, 10 credits per successful call.
+Three tools, all read-only, 10 credits per successful call each. Samples below are trimmed from real calls, and the numbers in them move as Facebook updates. Read them as shapes.
+
+The three tools chain. A page's feed mixes Reels in with its other posts, and a post that is a Reel carries its `/reel/` URL, which the Reel tool takes as it is. Every entry the Reels tool lists carries its `url` and a `hasdataLink` to the Reel endpoint for that Reel. Every Reel names its `author` with the numeric `id` that works as `handle` in the other two tools. An agent walks from a page to its Reels to one Reel's exact figures without constructing a URL.
 
 ### Get Facebook profile
 
@@ -228,6 +236,75 @@ Every call made with a token returns `posts` and `pagination` only, three posts 
 }
 ```
 
+### Get Facebook Reels
+
+[`hasdata_facebook_reels_getFacebookReels`](https://docs.hasdata.com/apis/facebook/reels?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp)
+
+The Reels of a public page or profile, newest first.
+
+| Parameter | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| `handle` | string | yes | The username, with or without `@`, or the numeric profile id |
+| `nextPageToken` | string | | The `pagination.nextPageToken` of the previous response for the same handle |
+
+One call returns up to ten Reels in `reels`. Each carries `id`, `url`, `text`, `timestamp`, `duration` in seconds, `thumbnailUrl`, the view count in two forms, and a `hasdataLink` that points at the Reel endpoint for that Reel. `views` is the rounded figure Facebook shows a signed-out visitor, such as `4M`, and `extractedViews` is that same figure parsed to a number. `hashtags` is present only on Reels whose text carries tags.
+
+A page with more Reels than one response holds also returns `pagination`, with `nextPage` and the `nextPageToken` for the next ten. Pass the token back with the same handle. A response without `pagination` is the end of the list. The Nike page in the sample lists six Reels and ends there.
+
+```json
+{
+  "reels": [
+    {
+      "id": "2166091230582141",
+      "url": "https://www.facebook.com/reel/2166091230582141",
+      "text": "Leave your limits at the surface. #JustDoIt",
+      "hashtags": ["#JustDoIt"],
+      "timestamp": "2025-09-15T16:01:55.000Z",
+      "duration": 30.025,
+      "thumbnailUrl": "https://scontent.fbsr7-2.fna.fbcdn.net/v/t51.82787-10/549104239_18565912819020081_2330706867671026439_n.jpg",
+      "views": "4M",
+      "extractedViews": 4000000,
+      "hasdataLink": "https://api.hasdata.com/scrape/facebook/reel?url=https%3A%2F%2Fwww.facebook.com%2Freel%2F2166091230582141"
+    }
+  ]
+}
+```
+
+### Get Facebook Reel
+
+[`hasdata_facebook_reel_getFacebookReel`](https://docs.hasdata.com/apis/facebook/reel?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp)
+
+One public Reel by its URL, with the exact figures the list rounds.
+
+| Parameter | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| `url` | string | yes | URL of the Reel. The `/reel/<id>`, `/videos/` and `watch/?v=` forms all work |
+
+Returns `reel` with the `id`, `url`, `text`, `hashtags`, `timestamp`, `duration` and `thumbnailUrl` the list gives, plus what the list does not have. `viewsCount` is the exact view count, `reactionsCount` comes with the per-type `reactions` array, `commentsCount` is the comment total, and `author` holds the `id`, `name` and `url` of the page that posted it. The Reel the list above shows as `4M` reads `4062959` here.
+
+```json
+{
+  "reel": {
+    "id": "2166091230582141",
+    "url": "https://www.facebook.com/reel/2166091230582141",
+    "text": "Leave your limits at the surface. #JustDoIt",
+    "hashtags": ["#JustDoIt"],
+    "timestamp": "2025-09-15T16:01:55.000Z",
+    "duration": 30.025,
+    "thumbnailUrl": "https://scontent-cpt1-1.xx.fbcdn.net/v/t51.82787-10/549104239_18565912819020081_2330706867671026439_n.jpg",
+    "viewsCount": 4062959,
+    "reactionsCount": 9073,
+    "reactions": [
+      { "type": "Like", "count": 7515 },
+      { "type": "Love", "count": 1281 },
+      { "type": "Care", "count": 153 }
+    ],
+    "commentsCount": 2858,
+    "author": { "id": "100044541544829", "name": "Nike", "url": "https://www.facebook.com/nike" }
+  }
+}
+```
+
 ## Prompts and resources
 
 The server exposes one resource, the accepted values of the single parameter that takes a fixed list. Reading it is cheaper than learning the vocabulary from a rejected call, and it costs no credits.
@@ -236,7 +313,7 @@ The server exposes one resource, the accepted values of the single parameter tha
 | --- | ---: | --- |
 | `language` | 32 | Language the page is rendered in. Facebook serves a page in the language of the request, so this changes the localised strings (`followersCount`, `followingCount`, `category`) while the exact figures (`likesCount`, `talkingAboutCount`) stay numeric in every language. |
 
-Its URI is `hasdata://facebook/language`.
+Its URI is `hasdata://facebook/language`. The parameter belongs to the profile tool, and the two Reel tools take no parameter with a fixed list.
 
 The list is served without an API key, so a client can read it before a user has signed up.
 
@@ -250,6 +327,12 @@ Plan for these rather than assuming a happy path.
 
 **A page that does not exist, was deleted or is not public still answers 200.** The response then carries `error` instead of `profile`, and the call is billed. Test for `profile` before you read it. Groups and private personal accounts land here too.
 
+**The Reel tools fail the same quiet way.** An unknown handle in the Reels tool and a Reel that is gone both answer 200 with `error` in place of `reels` or `reel`. Test for the key you came for before you read it.
+
+**The list rounds views and the single Reel does not.** The Reels tool returns `views` as the text Facebook shows signed out and `extractedViews` as that text parsed, so `4M` becomes `4000000`. The Reel tool returns the exact count under a different name, `viewsCount`. Rank with `extractedViews`, and call the Reel tool when the exact figure matters.
+
+**A URL that is not a Reel or a video is rejected before anything is fetched.** The Reel tool answers with `isError` set to `true` and a 422 that names `url`, and nothing is charged for it.
+
 **The first page of the feed holds one post, not three.** `postsPerPage` says 3, and pages two onward do return three, but the opening response carries the newest post alone alongside the profile and photos. Count what you got rather than what the field promises.
 
 **Later pages drop `profile` and `photos`.** A call made with `nextPageToken` returns `posts` and `pagination` only. Keep the profile from the first response instead of expecting it again.
@@ -258,13 +341,13 @@ Plan for these rather than assuming a happy path.
 
 **Contact details are what the page shows to the request, not a canonical record.** A global brand page can surface a regional phone number, and `website` is the display text while `websiteUrl` is the link. Read `owner.isConfirmed` before you treat the owner name as verified.
 
-**Image URLs are Facebook CDN links with signed parameters.** They expire. Fetch what you need promptly and store the file, not the URL.
+**Image URLs are Facebook CDN links with signed parameters.** They expire, and a Reel's `thumbnailUrl` is the same kind of link. Fetch what you need promptly and store the file, not the URL.
 
 Results that carry data also carry a `requestMetadata.id` worth quoting in support.
 
 ## Pricing, free tier and limits
 
-The Facebook tool costs **10 credits per successful call**. Response size does not change the price, and a page of the feed costs the same as the opening call, so a thirty-post read is one call plus ten more.
+Every Facebook tool costs **10 credits per successful call**. Response size does not change the price, and a page of the feed costs the same as the opening call, so a thirty-post read is one call plus ten more. A page of ten Reels is one call, and the exact figures of one Reel are one call.
 
 The free tier is **1,000 credits every month with no card**, which is 100 Facebook calls at the base rate. It renews with the billing cycle, so a low-volume agent runs on the free tier indefinitely.
 
@@ -297,7 +380,7 @@ Meta does not publish one for reading public pages. This one is maintained by Ha
 
 ### What is a Facebook MCP server?
 
-An MCP server exposes tools an AI client can call. This one turns a public Facebook page and its feed into JSON an agent can reason over, without a browser or a scraping library in your stack.
+An MCP server exposes tools an AI client can call. This one turns a public Facebook page, its feed and its Reels into JSON an agent can reason over, without a browser or a scraping library in your stack.
 
 ### Do I need a Facebook account or a Meta developer app?
 
@@ -314,6 +397,14 @@ Yes. Both the `id` and the `pageId` a response returns resolve as `handle`, so a
 ### How do I read the whole feed?
 
 Call once with the handle, then keep calling with the `nextPageToken` from each response until a response arrives without one. Three posts come back per token.
+
+### Can I get the exact view count of a Reel?
+
+Yes, from the Reel tool. The Reels list carries the rounded figure Facebook shows signed out, as text in `views` and as a number in `extractedViews`. A call to the Reel tool with that Reel's `url` returns `viewsCount` exact, with the reactions by type and the comment count.
+
+### How do I read all the Reels of a page?
+
+Call the Reels tool with the handle, then keep calling with the same handle and the `nextPageToken` from each response. Up to ten Reels come back per call, and the list is finished when a response arrives without `pagination`.
 
 ### Why is `followersCount` text while `talkingAboutCount` is a number?
 
@@ -333,7 +424,9 @@ A page record for a business is a business record, and a public personal profile
 
 ## HasData links
 
-- [Facebook Profile API documentation](https://docs.hasdata.com/apis/facebook/profile?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the REST endpoint behind this tool
+- [Facebook Profile API documentation](https://docs.hasdata.com/apis/facebook/profile?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the REST endpoint behind the profile tool
+- [Facebook Reels API documentation](https://docs.hasdata.com/apis/facebook/reels?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the endpoint behind the Reels list
+- [Facebook Reel API documentation](https://docs.hasdata.com/apis/facebook/reel?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the endpoint behind the single Reel
 - [MCP server documentation](https://docs.hasdata.com/mcp-server?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp)
 - [Pricing](https://hasdata.com/prices?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp)
 - [Dashboard](https://app.hasdata.com/sign-up?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp)
@@ -349,7 +442,7 @@ npm install
 HASDATA_API_KEY=your_key_here npm test
 ```
 
-The tests in `test/` assert the tool contract, the part that can break without a commit here. They check that `?apis=facebook` returns the one expected tool, that its name has not changed, that it still requires `handle` and carries a description, that `language` still offers the codes this README names, and that the key in use is actually accepted.
+The tests in `test/` assert the tool contract, the part that can break without a commit here. They check that `?apis=facebook` returns the three expected tools and nothing else, that no name has changed, that the profile and Reels tools still require `handle` and the Reel tool still requires `url`, that every tool carries a description, that `language` still offers the codes this README names, and that the key in use is actually accepted.
 
 One test reads a live page and asserts the two things this README leans on: that `talkingAboutCount` is a number rather than display text (and `likesCount` too, whenever the page still carries one), and that `pagination.nextPageToken` arrives, because without the token the feed walk this README documents does not exist. That call costs 10 credits, which is the price of a canary that can fail for the right reason.
 
