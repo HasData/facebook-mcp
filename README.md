@@ -2,6 +2,10 @@
 
 <!-- mcp-name: com.hasdata/facebook -->
 
+This server gives AI clients the [HasData Facebook API](https://hasdata.com/apis/facebook-profile-api?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp).
+
+[Get an API key](https://app.hasdata.com/sign-up?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp) | [API documentation](https://docs.hasdata.com/apis/facebook/profile?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp)
+
 A hosted [Facebook MCP server](https://hasdata.com/mcp/facebook?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp&utm_content=readme-intro) that gives Claude, Cursor, Windsurf and any other MCP client three read-only Facebook tools. Look up a public page or profile by its handle and get the page record with its exact like count, contact details and owner, plus the post feed with reactions, comments and shares. List the Reels of a page with their view counts, and read a single Reel with its exact views, reactions by type and comment count. Everything comes back as structured JSON, with no Meta developer app and nothing to host.
 
 It reads public Facebook pages that a signed-out visitor can see. Groups and private personal accounts are out of scope.
