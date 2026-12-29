@@ -424,6 +424,7 @@ A page record for a business is a business record, and a public personal profile
 
 ## HasData links
 
+- [Facebook Profile Scraper API](https://hasdata.com/apis/facebook-profile-api?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the product page and request builder
 - [Facebook Profile API documentation](https://docs.hasdata.com/apis/facebook/profile?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the REST endpoint behind the profile tool
 - [Facebook Reels API documentation](https://docs.hasdata.com/apis/facebook/reels?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the endpoint behind the Reels list
 - [Facebook Reel API documentation](https://docs.hasdata.com/apis/facebook/reel?utm_source=github&utm_medium=syndication&utm_campaign=facebook-mcp), the endpoint behind the single Reel
